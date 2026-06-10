@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاختبار الإلكتروني الشامل في الأحياء - BioPulse</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+        body { background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .quiz-container { background: #1e293b; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); width: 100%; max-width: 650px; padding: 30px; border: 1px solid #334155; position: relative; }
+        .logo-container { text-align: center; margin-bottom: 15px; }
+        .logo-placeholder { width: 120px; height: 120px; border-radius: 50%; border: 3px solid #38bdf8; box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); margin: 0 auto; background: #0f172a; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        .logo-placeholder img { width: 100%; height: 100%; object-fit: cover; }
+        .header { text-align: center; margin-bottom: 25px; border-bottom: 2px solid #334155; padding-bottom: 15px; }
+        .header h1 { color: #38bdf8; font-size: 26px; margin: 10px 0 5px 0; font-weight: 700; }
+        .header p { color: #94a3b8; margin: 0; font-size: 15px; font-weight: 600; }
+        .step { display: none; }
+        .step.active { display: block; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #e2e8f0; }
+        input[type="text"] { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 16px; outline: none; transition: 0.3s; text-align: center; }
+        input[type="text"]:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2); }
+        .question-title { font-size: 18px; font-weight: 600; margin-bottom: 20px; color: #f1f5f9; line-height: 1.6; }
+        .options-container { display: flex; flex-direction: column; gap: 12px; }
+        .option-box { background: #334155; padding: 14px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; transition: 0.2s; }
+        .option-box:hover { background: #475569; border-color: #64748b; }
+        .option-box.selected { background: rgba(56, 189, 248, 0.15); border-color: #38bdf8; }
+        .progress-bar { height: 6px; background: #334155; border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #38bdf8; width: 0%; transition: 0.3s; }
+        .btn { background: #38bdf8; color: #0f172a; border: none; padding: 12px 24px; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; transition: 0.2s; }
+        .btn:hover { background: #0ea5e9; }
+        .result-box { text-align: center; padding: 20px 0; }
+        .score-circle { width: 120px; height: 120px; border-radius: 50%; background: #334155; display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: 700; margin: 0 auto 20px auto; color: #38bdf8; border: 4px solid #38bdf8; }
+        .whatsapp-btn { background: #25d366; color: white; margin-top: 25px; }
+        .whatsapp-btn:hover { background: #20ba5a; }
+        .error-msg { color: #ef4444; font-size: 14px; margin-top: 5px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <div class="logo-container">
+        <div class="logo-placeholder">
+            <img src="logo.png" alt="BioPulse Logo" onerror="this.style.display='none'; this.parentNode.innerText='BioPulse'">
+        </div>
+    </div>
+    
+    <div class="header">
+        <h1>منصة BioPulse لعلوم الأحياء</h1>
+        <p>تحت إشراف: دكتور معاذ حسام</p>
+    </div>
+
+    <div id="step-info" class="step active">
+        <h2 style="font-size: 18px; margin-bottom: 20px; color: #38bdf8; text-align: center;">تسجيل بيانات الطالب لدخول الاختبار:</h2>
+        <div class="form-group">
+            <label for="student-name">الاسم رباعي:</label>
+            <input type="text" id="student-name" placeholder="أدخل اسمك بالكامل">
+            <div id="name-error" class="error-msg">يرجى إدخال الاسم رباعي لدخول الاختبار.</div>
+        </div>
+        <div class="form-group">
+            <label for="student-phone">رقم الهاتف (واتساب):</label>
+            <input type="text" id="student-phone" placeholder="01xxxxxxxx">
+            <div id="phone-error" class="error-msg">يرجى إدخال رقم الهاتف بشكل صحيح.</div>
+        </div>
+        <button class="btn" onclick="startQuiz()">ابدأ الاختبار الآن</button>
+    </div>
+
+    <div id="step-quiz" class="step">
+        <div class="progress-bar">
+            <div id="progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="question-container"></div>
+        <button class="btn" id="next-btn" onclick="nextQuestion()" style="margin-top: 20px;">السؤال التالي</button>
+    </div>
+
+    <div id="step-result" class="step">
+        <div class="result-box">
+            <h2 style="color: #38bdf8; margin-bottom: 10px;">انتهى الاختبار بنجاح!</h2>
+            <p style="color: #94a3b8; margin-bottom: 25px;">لقد قمت بالإجابة على جميع الأسئلة. إليك نتيجتك الفورية:</p>
+            <div class="score-circle" id="score-display">0/30</div>
+            <p id="result-text" style="font-size: 16px; font-weight: 600; margin-bottom: 20px;"></p>
+            
+            <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: right;">
+                <p style="color: #f87171; margin: 0; font-weight: 600; font-size: 14px;">⚠️ تنبيه هام جداً:</p>
+                <p style="color: #cbd5e1; margin: 5px 0 0 0; font-size: 13px; line-height: 1.6;">يجب عليك الضغط على زر "إرسال النتيجة" بالأسفل لفتح نموذج الإجابة المتكامل بالتفصيل ومعرفة أخطائك بالتفصيل!</p>
+            </div>
+
+            <button class="btn whatsapp-btn" onclick="sendResultToWhatsApp()">
+                💬 إرسال النتيجة للدكتور عبر الواتساب واعرف إجاباتك الصح
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const teacherPhone = "201208048835";
+    let studentName = "";
+    let studentPhone = "";
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedAnswer = null;
+
+    // (تم الحفاظ على مصفوفة الـ 30 سؤال كاملة بنفس الترتيب والإصلاحات)
+    const questions = [
+        { q: "تم وضع 4 قطع متساوية الحجم من بطاطس في 4 محاليل مختلفة التركيز، أي المحاليل التالية يمثل المحلول الأعلى تركيزاً إذا تغيرت كتلة القطع كما يلي؟", options: ["أ) القطعة الأولى زادت كتلتها بنسبة 5%", "ب) القطعة الثانية لم تتغير كتلتها", "ج) القطعة الثالثة نقصت كتلتها بنسبة 3%", "د) القطعة الرابعة نقصت كتلتها بنسبة 8%"], correct: 3 },
+        { q: "ما المجهود العضلي الذي ينتج عنه تراكم حمض اللاكتيك في العضلة التوأمية؟", options: ["أ) انقباض عضلي سريع ومتتالي (إجهاد)", "ب) غياب جزيئات ATP تماماً (شد عضلي)", "ج) تلاشي فرق الجهد على غشاء الليفة العضلية", "د) زيادة سرعة السيال العصبي"], correct: 0 },
+        { q: "أي الفقرات التالية تتصل بزوج الضلوع العائم الثاني؟", options: ["أ) الفقرة الظهرية رقم 12", "ب) الفقرة الظهرية رقم 11", "ج) الفقرة العظمية رقم 18", "د) الفقرة العظمية رقم 20"], correct: 0 },
+        { q: "غياب إنزيم الكولين إستريز من منطقة التشابك العصبي العضلي يؤدي مباشرة إلى:", options: ["أ) عدم حدوث انقباض عضلي نهائياً", "ب) استمرار حالة إزالة الاستقطاب (انقباض مستمر)", "ج) زيادة نفاذية الغشاء لأيونات الصوديوم بشكل مؤقت", "د) خروج أيونات البوتاسيوم بسرعة أكبر"], correct: 1 },
+        { q: "سائل يتواجد في المفاصل الزلالية يسهل من انزلاق الغضاريف ويحمي العظام من الاحتكاك:", options: ["أ) الليمفاوي", "ب) المصلي أو الزلالي", "ج) الخلالي", "د) المخي الشوكي"], correct: 1 },
+        { q: "خلايا نباتية تتميز بوجود دعامة تركيبية فقط ولا تحتوي على فجوة عصارية عند نضجها تماماً:", options: ["أ) الخلايا البارانشيمية", "ب) الخلايا الكولنشيمية", "ج) الخلايا الإسكلرنشيمية", "د) خلايا خلايا البشرة"], correct: 2 },
+        { q: "عند فحص شخص تبين ارتفاع نسبة هرمون ACTH في الدم مع انخفاض شديد في تركيز هرمون الكورتيزون، هذا يشير إلى خلل في:", options: ["أ) الفص الأمامي للغدة النخامية", "ب) قشرة الغدة الكظرية", "ج) الفص الخلفي للغدة النخامية", "د) نخاع الغدة الكظرية"], correct: 1 },
+        { q: "أي الهرمونات التالية يؤثر في نسيج غير غدي ومستهدف مباشر في جسم الإنسان لإعادة الامتصاص؟", options: ["أ) TSH", "ب) ACTH", "ج) ADH", "د) LH"], correct: 2 },
+        { q: "سيدة تعاني من تضخم في الجزء الأمامي من الرقبة، جحوظ في العينين، وسرعة في ضربات القلب. ما هو التشخيص المحتمل؟", options: ["أ) المكسيديما", "ب) التضخم الجحوظي (زيادة الثايرواكسين)", "ج) القزامة", "د) الأكروميجالي"], correct: 1 },
+        { q: "هرمون يفرز من غدة صماء ويؤثر مباشرة على مستوى أيونات الكالسيوم بترسيبها في العظام وتخفيضها في الدم:", options: ["أ) الكالسيتونين", "ب) الألدوسترون", "ج) الأنسولين", "د) الجلوكاجون"], correct: 0 },
+        { q: "أي مما يلي يعتبر غدة مشتركة (مختلطة) تفرز هرمونات وعصارة هاضمة داخل الجسم؟", options: ["أ) الغدة الدرقية", "ب) الغدة النخامية", "ج) البنكرياس", "د) الغدة الكظرية"], correct: 2 },
+        { q: "هرمون يفرزه النسيج المبطن للمعدة ويعمل على تحفيز نفس الغدة لإفراز عصيرها الهاضم:", options: ["أ) السيكريتين", "ب) الجاسترين", "ج) الكوليسيستوكينين", "د) الأنسولين"], correct: 1 },
+        { q: "ما وجه الشبه الوراثي والتكاثري بين الاقتران السلمي في السبيروجيرا والتكاثر في أسماك البلطي؟", options: ["أ) كلاهما يعتمد على الانقسام الميوزي لتكوين الأمشاج", "ب) كلاهما تكاثر جنسي ينتج عنه تنوع وراثي للأبناء", "ج) كلاهما يتميز بإخصاب خارجي دائماً", "د) كلاهما يحدث في الظروف المناسبة فقط"], correct: 1 },
+        { q: "إذا كان عدد الكروموسومات في خلايا اندوسبيرم حبة ذرة هو 30 كروموسوم (3n)، فكم يكون عدد الكروموسومات في خلايا الجنين (2n)؟", options: ["أ) 10 كروموسومات", "ب) 20 كروموسوم", "ج) 30 كروموسوم", "د) 40 كروموسوم"], correct: 1 },
+        { q: "أي الأجزاء التالية في مبيض زهرة نبات مانجو تتصلب وتجف لتكوين غلاف البذرة (القصرة) بعد الإخصاب؟", options: ["أ) جدار المبيض", "ب) جدار البويضة", "ج) أغلفة البويضة", "د) الاندوسبيرم"], correct: 2 },
+        { q: "ما أقصى عدد من الخلايا المنوية الثانوية التي يمكن أن تنتج مباشرة من انقسام 5 خلايا منوية أمية؟", options: ["أ) 5 خلايا ثانوية", "ب) 10 خلايا ثانوية", "ج) 20 خلية ثانوية", "د) 40 خلية ثانوية"], correct: 1 },
+        { q: "يفرز الجسم الأصفر هرمون البروجسترون، متى يضمر هذا الجسم تماماً في حالة عدم حدوث إخصاب للبويضة؟", options: ["أ) في نهاية الأسبوع الأول من التبويض", "ب) في نهاية مرحلة الطمث", "ج) في نهاية الأسبوع الثاني من مرحلة التبويض (اليوم 28 من الدورة)", "د) في الشهر الرابع من الحمل بالرحم"], correct: 2 },
+        { q: "وسيلة لمنع الحمل تمنع حدوث عملية الإخصاب والاندماج نهائياً ولكنها لا تمنع التبويض أو دورة الطمث الطبيعية:", options: ["أ) الأقراص المأخوذة بالفم", "ب) اللولب المستقر بالرحم", "ج) الواقي الذكري", "د) التعقيم الجراحي بربط القنوات"], correct: 2 },
+        { q: "أي الآليات التالية تمثل خط دفاع أول ميكانيكي تركيبي لمنع دخول وعزل الميكروبات تماماً في النبات؟", options: ["أ) تكوين التيلوزات بسد الوعاء", "ب) إفراز المستقبِلات الكيميائية", "ج) الطبقة الشمعية (الكيوتين) على البشرة الخارجية", "د) إنتاج بروتينات مضادة لسموم الميكروبات"], correct: 2 },
+        { q: "عند إصابة خلايا الكبد بفيروس (C)، أي المواد الكيميائية التالية تفرزها هذه الخلايا المصابة لحماية الخلايا السليمة المجاورة؟", options: ["أ) الكيموكينات الجاذبة للبلعمية", "ب) الإنترفيرونات لحث خلايا الكبد السليمة", "ج) الإنترليوكينات كأداة اتصال", "د) المتممات المحللة لأغشية الأنتيجينات"], correct: 1 },
+        { q: "خلايا مناعية متخصصة تنضج وتتمايز داخل الغدة التيموسية وتلعب الدور الأساسي والمباشر في آليات المناعة الخلوية:", options: ["أ) الخلايا البائية (B)", "ب) الخلايا التائية (T)", "ج) الخلايا القاتلة الطبيعية (NK)", "د) الخلايا الصارية المفرزة للهيستامين"], correct: 1 },
+        { q: "الأجسام المضادة الناتجة من الخلايا البلازمية تبطل عمل وتأثير السموم في الجسم عن طريق آلية دقيقة تسمى:", options: ["أ) التلازن أو الالتصاق الذكي", "ب) الترسيب للأنتيجينات الذائبة", "ج) إبطال مفعول السموم بمساعدة المتممات", "د) التحلل المباشر لجدار البكتيريا الخارجي"], correct: 2 },
+        { q: "يتم إنتاج وتكوين جميع خلايا الدم البيضاء والحمراء والصفائح الدموية في جسم الإنسان البالغ داخل غدة أو نسيج:", options: ["أ) الطحال في التجويف البطني", "ب) الغدة التيموسية فوق القلب", "ج) نخاع العظام الأحمر داخل العظام", "د) العقد الليمفاوية المنتشرة بالجسم"], correct: 2 },
+        { q: "أي المكونات المناعية التالية يعتبر حلقة الوصل ومفتاح تشغيل المناعة الطبيعية والمناعة المكتسبة التخصصية؟", options: ["أ) الخلايا البلعمية الكبيرة العارضة للأنتيجين", "ب) الأجسام المضادة الحرة بالبلازميد", "ج) الخلايا التائية المثبطة (Ts)", "د) الهيستامين المسبب للالتهابات"], correct: 0 },
+        { q: "كم عدد روابط الفوسفات ثنائية الإستر الحرّة في جزيء DNA البكتيري الدائري (البلازميد)؟", options: ["أ) صفر روابط حرة", "ب) رابطة واحدة حرة", "ج) رابطتان حرتان", "د) 4 روابط حرة"], correct: 0 },
+        { q: "عند معاملة قطعة من لولب DNA مزدوج بإنزيم القصر (القطع البكتيري)، فإنه يقوم بـ:", options: ["أ) تكسير الروابط الهيدروجينية الطولية فقط", "ب) قطع شريطي DNA عند مواقع تعرّف محددة وترك أطراف لاصقة", "ج) ربط النيوكليوتيدات الجديدة لبناء شريط مكمل", "د) تحليل جزيء DNA تحليلاً كاملاً"], correct: 1 },
+        { q: "إذا كان تتابع الكودون على شريط mRNA هو 5'-AUG-3'، فما هو تتابع مضاد الكودون المقابل له على جزيء tRNA المناسب؟", options: ["أ) 5'-UAC-3'", "ب) 3'-UAC-5'", "ج) 3'-TAC-5'", "د) 5'-CAU-3'"], correct: 1 },
+        { q: "يحدث التضاعف والنسخ الذاتي لجزيئات حمض DNA في خلايا حقيقيات النواة داخل تراكيب خلوية معينة هي:", options: ["أ) السيتوبلازم والشبكة الإندوبلازمية", "ب) النواة والميتوكوندريا والبلاستيدات الخضراء", "ج) الريبوسومات وجسم جولجي", "د) الغشاء البلازمي الخارجي فقط"], correct: 1 },
+        { q: "تتابع من النيوكليوتيدات على جزيء DNA لا يمثل شفيرة لبناء بروتين، ولكن تلتصق به إنزيمات بلمرة RNA لبدء النسخ:", options: ["أ) كودون الوقف الشفيري", "ب) المحفز الموجه للإنزيمات", "ج) ذيل عديد الأدنين في النهاية 3'", "د) الإكسون المشفر الفعلي"], correct: 1 },
+        { q: "تختلف طفرة التضاعف الصبغي الشامل في نبات الفراولة عن الطفرات الجينية النقطية في أنها تؤدي إلى:", options: ["أ) إنتاج بروتين مختلف تماماً وهدم الخلية", "ب) زيادة حجم الثمار ووضوح وتضاعف الصفات المورفولوجية والإنتاجية", "ج) موت العينات النباتية والعقم الكامل", "د) تغير تتابع النيوكليوتيدات المفردة في الجين"], correct: 1 }
+    ];
+
+    function startQuiz() {
+        studentName = document.getElementById("student-name").value.trim();
+        studentPhone = document.getElementById("student-phone").value.trim();
+        if (studentName.split(" ").length < 3) { document.getElementById("name-error").style.display = "block"; return; }
+        else { document.getElementById("name-error").style.display = "none"; }
+        if (studentPhone === "") { document.getElementById("phone-error").style.display = "block"; return; }
+        else { document.getElementById("phone-error").style.display = "none"; }
+        document.getElementById("step-info").classList.remove("active");
+        document.getElementById("step-quiz").classList.add("active");
+        showQuestion();
+    }
+
+    function showQuestion() {
+        selectedAnswer = null;
+        const qData = questions[currentQuestionIndex];
+        const progressPercent = ((currentQuestionIndex) / questions.length) * 100;
+        document.getElementById("progress-fill").style.width = progressPercent + "%";
+        let html = `<div class="question-title">س${currentQuestionIndex + 1}: ${qData.q}</div><div class="options-container">`;
+        qData.options.forEach((option, index) => { html += `<div class="option-box" onclick="selectOption(this, ${index})">${option}</div>`; });
+        html += `</div>`;
+        document.getElementById("question-container").innerHTML = html;
+        if (currentQuestionIndex === questions.length - 1) { document.getElementById("next-btn").innerText = "إنهاء وعرض النتيجة الفورية"; }
+        else { document.getElementById("next-btn").innerText = "السؤال التالي"; }
+    }
+
+    function selectOption(element, index) {
+        const options = document.querySelectorAll(".option-box");
+        options.forEach(opt => opt.classList.remove("selected"));
+        element.classList.add("selected");
+        selectedAnswer = index;
+    }
+
+    function nextQuestion() {
+        if (selectedAnswer === null) { alert("من فضلك اختر إجابة أولاً للانتقال للخطوة التالية."); return; }
+        if (selectedAnswer === questions[currentQuestionIndex].correct) { score++; }
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) { showQuestion(); }
+        else { showResult(); }
+    }
+
+    function showResult() {
+        document.getElementById("step-quiz").classList.remove("active");
+        document.getElementById("step-result").classList.add("active");
+        document.getElementById("score-display").innerText = `${score} / ${questions.length}`;
+        let feedback = score >= 25 ? "ممتاز جداً! مستواك يؤهلك لتقفيل الأحياء مع دكتور معاذ." : (score >= 18 ? "جيد جداً، لديك فكرة ممتازة ولكن تحتاج لتركيز أكبر." : "تحتاج إلى مراجعة الفصول مجدداً والتركيز.");
+        document.getElementById("result-text").innerText = feedback;
+    }
+
+    function sendResultToWhatsApp() {
+        const totalQuestions = questions.length;
+        const percentage = ((score / totalQuestions) * 100).toFixed(1);
+        let message = `📊 *نتيجة اختبار الأحياء الشامل - منصة BioPulse*\\n\\n`;
+        message += `👤 *اسم الطالب:* ${studentName}\\n`;
+        message += `📱 *رقم هاتف الطالب:* ${studentPhone}\\n\\n`;
+        message += `🎯 *الدرجة:* ${score} من ${totalQuestions} (${percentage}%)\\n\\n`;
+        message += `📢 تم إنهاء الاختبار بنجاح تحت إشراف دكتور معاذ حسام. أريد نموذج الإجابات الآن!`;
+        const encodedMessage = encodeURIComponent(message);
+        window.open(`https://api.whatsapp.com/send?phone=${teacherPhone}&text=${encodedMessage}`, '_blank');
+    }
+</script>
+</body>
+</html>
